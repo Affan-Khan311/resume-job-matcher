@@ -1,0 +1,7 @@
+venv/
+__pycache__/
+*.pyc
+database.db
+data/resumes/*
+!data/resumes/.gitkeep
+.streamlit/secrets.toml
