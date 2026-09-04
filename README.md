@@ -23,9 +23,9 @@ Browser mein `http://localhost:8501` par app khul jayega.
 
 ## Deployment (Streamlit Community Cloud - Free)
 
-1. Project ko GitHub repo par push karo (`.gitignore` already `venv/` aur `database.db` exclude karta hai)
-2. [share.streamlit.io](https://share.streamlit.io) par jaake GitHub se sign in karo
-3. "New app" → apna repo select karo → main file `app.py` select karo → Deploy
+
+1. [share.streamlit.io](https://share.streamlit.io) par jaake GitHub se sign in karo
+2. "New app" → apna repo select karo → main file `app.py` select karo → Deploy
 
 ⚠️ **Note:** Streamlit Community Cloud ka file storage **ephemeral** hai — matlab jab bhi app restart/redeploy hoti hai, `database.db` aur uploaded resumes reset ho jate hain. Agar permanent data chahiye:
 - SQLite ki jagah **Supabase (Postgres)** ya **Turso** free tier use karo
