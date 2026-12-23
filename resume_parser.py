@@ -1,5 +1,6 @@
+
 """
-Resume Parser: PDF aur DOCX files se text extract karta hai.
+Resume Parser: Extracts text from PDF and DOCX files.
 """
 import io
 import pdfplumber
@@ -7,7 +8,7 @@ import docx
 
 
 def extract_text_from_pdf(file_bytes) -> str:
-    """PDF file (bytes) se saara text nikalta hai."""
+    """Extracts all available text from a PDF file."""
     text = ""
     with pdfplumber.open(io.BytesIO(file_bytes)) as pdf:
         for page in pdf.pages:
@@ -18,7 +19,7 @@ def extract_text_from_pdf(file_bytes) -> str:
 
 
 def extract_text_from_docx(file_bytes) -> str:
-    """DOCX file (bytes) se saara text nikalta hai."""
+    """Extracts all available text from a DOCX file."""
     doc = docx.Document(io.BytesIO(file_bytes))
     text = "\n".join(para.text for para in doc.paragraphs)
     return text
@@ -26,8 +27,8 @@ def extract_text_from_docx(file_bytes) -> str:
 
 def extract_resume_text(uploaded_file) -> str:
     """
-    Streamlit ke UploadedFile object se text extract karta hai.
-    File type (pdf/docx) ke hisaab se sahi function call karta hai.
+    Extracts text from a Streamlit UploadedFile object.
+    Calls the appropriate function based on the file type (PDF or DOCX).
     """
     file_bytes = uploaded_file.read()
     file_name = uploaded_file.name.lower()
@@ -37,4 +38,4 @@ def extract_resume_text(uploaded_file) -> str:
     elif file_name.endswith(".docx"):
         return extract_text_from_docx(file_bytes)
     else:
-        raise ValueError("Sirf PDF ya DOCX files supported hain.")
+        raise ValueError("Only PDF and DOCX files are supported.")
