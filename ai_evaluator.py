@@ -1,9 +1,13 @@
-"""
-AI Evaluator: Groq API (free tier) use karke resume ko HR ke perspective se
-evaluate karta hai - score out of 10 + detailed feedback.
 
-Groq free API key yahan se milegi: https://console.groq.com/keys
-(signup free hai, credit card ki zaroorat nahi)
+"""
+AI Evaluator: Uses the Groq API (free tier) to evaluate resumes
+from an HR perspective and provide a score out of 10 along with
+detailed feedback.
+
+A free Groq API key is available at:
+https://console.groq.com/keys
+
+Registration is free and does not require a credit card.
 """
 import json
 from datetime import date
@@ -53,9 +57,15 @@ Sirf JSON format mein respond karo, koi extra text nahi, is exact structure ke s
 
 def evaluate_resume_ai(resume_text: str, api_key: str) -> dict:
     """
-    Resume ko Groq API (GPT-OSS 120B) se HR-perspective evaluate karwata hai.
-    Returns: dict with score, breakdown, strengths, weaknesses, suggestions.
-    Raises: Exception agar API call fail ho jaye.
+    Evaluates a resume from an HR perspective using the Groq API
+    (GPT-OSS 120B).
+
+    Returns:
+        dict: Contains the overall score, criteria breakdown, strengths,
+        weaknesses, and improvement suggestions.
+
+    Raises:
+        Exception: If the API request fails.
     """
     today_str = date.today().strftime("%B %d, %Y")
     prompt = EVALUATION_PROMPT.format(today=today_str, resume_text=resume_text[:6000])
