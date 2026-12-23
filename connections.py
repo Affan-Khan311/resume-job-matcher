@@ -1,8 +1,10 @@
+
 """
-Connections: LinkedIn-jaisa Connect feature.
-User A, User B ko connection request bhejta hai. User B accept/reject kar sakta hai.
-Accept hone par dono 'connected' ho jate hain (bidirectional).
+Connections: A LinkedIn-style connection feature.
+User A sends a connection request to User B. User B can accept or reject it.
+Once accepted, both users become connected (bidirectionally).
 """
+
 import sqlite3
 import os
 from datetime import datetime
@@ -24,7 +26,7 @@ def get_connection():
 
 
 def init_connections_db():
-    """Connections table create karta hai agar exist nahi karti."""
+    """Creates the connections table if it does not already exist."""
     with get_connection() as conn:
         conn.execute("""
             CREATE TABLE IF NOT EXISTS connections (
@@ -42,8 +44,8 @@ def init_connections_db():
 
 def list_other_users(current_user_id: int) -> list:
     """
-    Saare users list karta hai (apne aap ko chhod kar), taake unhe connect
-    karne ke liye dikhaya ja sake. Basic profile info bhi saath deta hai.
+    Retrieves all users except the current user so they can be displayed
+    as potential connections. Also includes basic profile information.
     """
     init_connections_db()
     with get_connection() as conn:
@@ -59,8 +61,9 @@ def list_other_users(current_user_id: int) -> list:
 
 def get_connection_status(user_id: int, other_user_id: int) -> str:
     """
-    Do users ke beech connection ka status batata hai:
-    'none', 'pending_sent' (maine bheja), 'pending_received' (mujhe mila), 'connected'
+    Returns the connection status between two users:
+    'none', 'pending_sent' (request sent by the current user),
+    'pending_received' (request received by the current user), or 'connected'.
     """
     init_connections_db()
     with get_connection() as conn:
@@ -79,7 +82,7 @@ def get_connection_status(user_id: int, other_user_id: int) -> str:
 
 
 def send_connection_request(requester_id: int, receiver_id: int) -> tuple[bool, str]:
-    """Naya connection request bhejta hai. Duplicate/self-request ko rok deta hai."""
+    """Sends a new connection request and prevents duplicate or self-requests."""
     init_connections_db()
     if requester_id == receiver_id:
         return False, "Khud ko connect nahi kar sakte."
@@ -98,8 +101,8 @@ def send_connection_request(requester_id: int, receiver_id: int) -> tuple[bool, 
 
 def respond_to_request(receiver_id: int, requester_id: int, accept: bool) -> None:
     """
-    Receiver ek pending request ko accept ya reject karta hai.
-    Reject hone par request delete ho jati hai (dobara bheji ja sakti hai).
+    Allows the receiver to accept or reject a pending connection request.
+    If rejected, the request is deleted and can be sent again later.
     """
     init_connections_db()
     with get_connection() as conn:
@@ -116,7 +119,7 @@ def respond_to_request(receiver_id: int, requester_id: int, accept: bool) -> Non
 
 
 def remove_connection(user_id: int, other_user_id: int) -> None:
-    """Existing connection ko remove karta hai (dono directions check karta hai)."""
+    """Removes an existing connection by checking both directions."""
     init_connections_db()
     with get_connection() as conn:
         conn.execute("""
@@ -126,7 +129,7 @@ def remove_connection(user_id: int, other_user_id: int) -> None:
 
 
 def get_pending_received_requests(user_id: int) -> list:
-    """Wo requests jo is user ko mili hain aur abhi tak accept/reject nahi hui."""
+    """Retrieves connection requests received by the user that are still pending."""
     init_connections_db()
     with get_connection() as conn:
         rows = conn.execute("""
@@ -141,7 +144,7 @@ def get_pending_received_requests(user_id: int) -> list:
 
 
 def get_my_connections(user_id: int) -> list:
-    """User ke saare accepted connections (dono directions se)."""
+    """Retrieves all accepted connections of the user from both directions."""
     init_connections_db()
     with get_connection() as conn:
         rows = conn.execute("""
