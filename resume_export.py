@@ -1,6 +1,7 @@
+
 """
-Resume Export: User ki profile (skills, experience, projects, education) se
-ek professional .docx resume generate karta hai, download ke liye.
+Resume Export: Generates a professional .docx resume from the user's
+profile, including skills, experience, projects, and education.
 """
 import io
 from docx import Document
@@ -23,7 +24,7 @@ def _add_section_heading(doc, text):
     run.bold = True
     run.font.size = Pt(12)
     run.font.color.rgb = ACCENT_COLOR
-    # Underline-jaisi border line
+    # Add a decorative underline below the section heading.
     p_border = doc.add_paragraph()
     p_border.paragraph_format.space_before = Pt(0)
     p_border.paragraph_format.space_after = Pt(6)
@@ -35,8 +36,9 @@ def _add_section_heading(doc, text):
 
 def generate_resume_docx(user_id: int) -> bytes:
     """
-    User ki profile se ek professional .docx resume generate karta hai.
-    Returns: file ke bytes (Streamlit download button mein directly use ho sakte hain).
+    Generates a professional .docx resume using the user's profile.
+    Returns the file as bytes, which can be used directly with
+    a Streamlit download button.
     """
     profile = get_profile(user_id)
     experience = get_experience(user_id)
@@ -45,7 +47,7 @@ def generate_resume_docx(user_id: int) -> bytes:
 
     doc = Document()
 
-    # Page margins
+    # Configure page margins.
     section = doc.sections[0]
     section.top_margin = Inches(0.6)
     section.bottom_margin = Inches(0.6)
@@ -155,7 +157,7 @@ def generate_resume_docx(user_id: int) -> bytes:
             year_run.font.size = Pt(9.5)
             year_run.font.color.rgb = MUTED_COLOR
 
-    # Bytes mein convert karo (file disk par save kiye bina, memory mein hi)
+    # Convert the document to bytes without saving it to disk.
     buffer = io.BytesIO()
     doc.save(buffer)
     buffer.seek(0)
