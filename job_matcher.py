@@ -1,13 +1,14 @@
+
 """
-Job Matcher: Resume text ko har job role ke required skills se compare karta hai
-aur best matching jobs return karta hai (keyword-based scoring).
+Job Matcher: Compares resume text with the required skills for each job role
+and returns the best matching jobs using keyword-based scoring.
 """
 import re
 from job_data import JOB_ROLES
 
 
 def normalize_text(text: str) -> str:
-    """Text ko lowercase kar ke extra spaces/symbols clean karta hai."""
+    """Converts text to lowercase and removes extra spaces and unwanted symbols."""
     text = text.lower()
     text = re.sub(r"[^a-z0-9\+\#\.\s]", " ", text)
     text = re.sub(r"\s+", " ", text)
@@ -15,7 +16,7 @@ def normalize_text(text: str) -> str:
 
 
 def find_matched_skills(resume_text: str, skills: list) -> list:
-    """Resume text mein se konsi skills mojood hain, wo list karta hai."""
+    """Identifies and returns the skills found in the resume text."""
     normalized_resume = normalize_text(resume_text)
     matched = []
     for skill in skills:
@@ -27,12 +28,13 @@ def find_matched_skills(resume_text: str, skills: list) -> list:
 
 def match_jobs(resume_text: str, top_n: int = 5, min_matched_skills: int = 2) -> list:
     """
-    Resume text ko har job role se compare karta hai.
-    Sirf wo jobs return karta hai jinke kam se kam `min_matched_skills`
-    skills match hui hon (taake ek generic/coincidental keyword akela
-    false-positive job suggest na kare).
-    Returns: list of dicts [{job, score, matched_skills, total_skills}, ...]
-    sorted by score (descending).
+    Compares the resume text with each available job role.
+    Returns only jobs for which at least `min_matched_skills` skills match.
+    This prevents false-positive job recommendations based on a single
+    generic or coincidental keyword.
+
+    Returns a list of dictionaries containing job title, match score,
+    matched skills, and total required skills, sorted by score in descending order.
     """
     results = []
     for job_title, skills in JOB_ROLES.items():
