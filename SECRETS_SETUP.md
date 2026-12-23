@@ -1,29 +1,36 @@
+
 # Groq API Key Setup (Secrets)
 
-Ye app ki AI-Powered Review feature ek Groq API key use karti hai. Ye key **admin (tum)** ki taraf se app mein already set hoti hai — users ko khud koi key daalne ki zaroorat nahi.
+The app's **AI-Powered Review** feature uses a Groq API key. The administrator configures this key in the application, so users do not need to provide their own API keys.
 
-## Local Testing (apne PC par)
+## Local Setup (Development)
 
-1. `.streamlit/secrets.toml` file already project mein bani hui hai.
-2. Usay kholo, aur `gsk_your_actual_key_here` ki jagah apni asal Groq key daal do:
+1. The `.streamlit/secrets.toml` file is already included in the project.
+2. Open the file and replace `gsk_your_actual_key_here` with your actual Groq API key:
+
    ```toml
    GROQ_API_KEY = "gsk_xxxxxxxxxxxxxxxxxxxxx"
    ```
-3. Ye file **GitHub par kabhi upload nahi hogi** (`.gitignore` mein already excluded hai) — safe hai.
 
-## Streamlit Cloud par Deployment (live karte waqt)
+3. This file is excluded from GitHub through `.gitignore`, so your API key will not be uploaded to the repository.
 
-Jab app ko [share.streamlit.io](https://share.streamlit.io) par deploy karo:
+## Streamlit Cloud Deployment
 
-1. Apni app ki settings mein jao → **"Secrets"** section dhoondo
-2. Wahan exactly ye likho (apni asal key ke sath):
+When deploying the application to [Streamlit Community Cloud](https://share.streamlit.io):
+
+1. Open your application's settings.
+2. Navigate to the **Secrets** section.
+3. Add the following configuration using your actual API key:
+
    ```toml
    GROQ_API_KEY = "gsk_xxxxxxxxxxxxxxxxxxxxx"
    ```
-3. Save karo — app automatically restart ho kar is key ko use karegi
 
-## Important
+4. Save the configuration. Streamlit Cloud will restart the application and make the key available.
 
-- Ye **ek hi key sab users** share karte hain (free Groq tier: roughly 40-50 AI reviews/day total)
-- Agar key set nahi hai (ya ghalat hai), **Job Matching feature** phir bhi normally kaam karega — sirf "AI-Powered Review" section ek friendly message dikhayega ke abhi available nahi hai
-- Apni key kabhi kisi ke sath share na karo ya code mein hardcode na karo
+## Important Notes
+
+- All users share the same administrator-configured API key.
+- Groq's free-tier usage limits apply to the entire application. Actual limits depend on the selected model and Groq's current rate limits.
+- If the API key is missing or invalid, the **Job Matching** feature will continue to work normally. Only the **AI-Powered Review** feature will be unavailable and display an appropriate message.
+- Never share your API key publicly or hardcode it directly into your source code.
