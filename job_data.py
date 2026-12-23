@@ -1,7 +1,8 @@
+
 """
-Curated dataset: Job roles aur unse related skills/keywords.
-Tech aur non-tech dono fields shamil hain.
-Baad mein isay CSV ya database se replace kiya ja sakta hai.
+Curated dataset: Job roles and their related skills/keywords.
+Includes both technology and non-technology fields.
+This can be replaced with a CSV file or database in the future.
 """
 
 JOB_ROLES = {
