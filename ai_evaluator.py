@@ -1,14 +1,13 @@
 
 """
 AI Evaluator: Uses the Groq API (free tier) to evaluate resumes
-from an HR perspective and provide a score out of 10 along with
-detailed feedback.
+from an HR recruiter's perspective, providing a score out of 10
+along with detailed feedback.
 
-A free Groq API key is available at:
-https://console.groq.com/keys
-
-Registration is free and does not require a credit card.
+Get a free Groq API key here: https://console.groq.com/keys
+(Sign-up is free and does not require a credit card.)
 """
+
 import json
 from datetime import date
 import requests
@@ -16,25 +15,35 @@ import requests
 GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions"
 GROQ_MODEL = "openai/gpt-oss-120b"
 
-EVALUATION_PROMPT = """Tum ek experienced HR recruiter ho. Aaj ki date {today} hai — is hisaab se resume ki dates ko judge karo (koi bhi date {today} se pehle ya {today} ke qareeb 'future' ya 'unrealistic' nahi hai, sirf agar date {today} se saaf tor par aage ho tab flag karo).
+EVALUATION_PROMPT = """You are an experienced HR recruiter. Today's date is {today}.
+Evaluate resume dates based on this date. No date before or close to {today}
+should be flagged as "future" or "unrealistic". Only flag dates that are
+clearly later than {today}.
 
-Neeche diye gaye resume ko in criteria par evaluate karo:
+Evaluate the following resume using these criteria:
 
-1. Relevant Experience - job-related past work
-2. Skills - practical/specific skills vs generic buzzwords
-3. Achievements - quantified results (numbers, %, concrete outcomes)
-4. Career Consistency - job durations, unexplained gaps
-5. Projects/Practical Work - especially important for fresh candidates
-6. Responsibility Clarity - clear description of what candidate actually did
-7. Professional Presentation - clarity, structure, no errors
-8. Career Progression - growth in titles/responsibilities over time
+1. Relevant Experience - Previous work experience related to the target job.
+2. Skills - Practical and specific skills rather than generic buzzwords.
+3. Achievements - Measurable results, including numbers, percentages, and
+   concrete outcomes.
+4. Career Consistency - Employment durations and unexplained career gaps.
+5. Projects/Practical Work - Practical projects and hands-on experience,
+   especially important for entry-level candidates and fresh graduates.
+6. Responsibility Clarity - How clearly the candidate explains their actual
+   roles, contributions, and responsibilities.
+7. Professional Presentation - Resume clarity, structure, formatting, and
+   absence of errors.
+8. Career Progression - Growth in job titles, responsibilities, and
+   professional experience over time.
 
 Resume:
 ---
 {resume_text}
 ---
 
-Sirf JSON format mein respond karo, koi extra text nahi, is exact structure ke sath:
+Respond ONLY in valid JSON format. Do not include any additional text.
+Use exactly the following structure:
+
 {{
   "overall_score": <number 0-10, one decimal>,
   "criteria_scores": {{
@@ -50,7 +59,7 @@ Sirf JSON format mein respond karo, koi extra text nahi, is exact structure ke s
   "strengths": ["point 1", "point 2", "point 3"],
   "weaknesses": ["point 1", "point 2", "point 3"],
   "improvement_suggestions": ["suggestion 1", "suggestion 2", "suggestion 3"],
-  "summary": "2-3 sentence overall HR verdict"
+  "summary": "A 2-3 sentence overall HR assessment of the candidate."
 }}
 """
 
@@ -61,8 +70,8 @@ def evaluate_resume_ai(resume_text: str, api_key: str) -> dict:
     (GPT-OSS 120B).
 
     Returns:
-        dict: Contains the overall score, criteria breakdown, strengths,
-        weaknesses, and improvement suggestions.
+        dict: Evaluation results containing the overall score,
+        criteria breakdown, strengths, weaknesses, and suggestions.
 
     Raises:
         Exception: If the API request fails.
@@ -86,9 +95,9 @@ def evaluate_resume_ai(resume_text: str, api_key: str) -> dict:
     response = requests.post(GROQ_API_URL, headers=headers, json=payload, timeout=30)
 
     if response.status_code == 401:
-        raise ValueError("Invalid Groq API key. Sahi key daalo (console.groq.com se).")
+        raise ValueError("Invalid Groq API key. Please provide a valid key from console.groq.com.")
     if response.status_code == 429:
-        raise ValueError("Rate limit exceeded. Thodi der baad try karo (free tier limit).")
+        raise ValueError("Rate limit exceeded. Please try again later (free-tier limit).")
     response.raise_for_status()
 
     data = response.json()
