@@ -1,6 +1,8 @@
+
 """
-Auth: User signup, login, aur password hashing handle karta hai.
+Auth: Handles user signup, login, and password hashing.
 """
+
 import sqlite3
 import hashlib
 import os
@@ -23,7 +25,7 @@ def get_connection():
 
 
 def init_auth_db():
-    """Users table create karta hai agar exist nahi karti."""
+    """Creates the users table if it does not already exist."""
     with get_connection() as conn:
         conn.execute("""
             CREATE TABLE IF NOT EXISTS users (
@@ -38,7 +40,7 @@ def init_auth_db():
 
 
 def _hash_password(password: str, salt: str) -> str:
-    """Password ko salt ke sath PBKDF2 (SHA-256, 100k iterations) se hash karta hai."""
+    """Hashes the password using PBKDF2 (SHA-256, 100,000 iterations) with a salt."""
     return hashlib.pbkdf2_hmac(
         "sha256", password.encode("utf-8"), salt.encode("utf-8"), 100_000
     ).hex()
@@ -50,8 +52,10 @@ def _is_valid_email(email: str) -> bool:
 
 def signup(username: str, email: str, password: str) -> tuple[bool, str]:
     """
-    Naya user register karta hai.
-    Returns: (success: bool, message: str)
+    Registers a new user.
+
+    Returns:
+        (success: bool, message: str)
     """
     init_auth_db()
 
@@ -81,8 +85,10 @@ def signup(username: str, email: str, password: str) -> tuple[bool, str]:
 
 def login(username_or_email: str, password: str) -> tuple[bool, str, dict | None]:
     """
-    User ko authenticate karta hai.
-    Returns: (success: bool, message: str, user_dict_or_None)
+    Authenticates a user.
+
+    Returns:
+        (success: bool, message: str, user_dict_or_None)
     """
     init_auth_db()
     identifier = username_or_email.strip().lower()
