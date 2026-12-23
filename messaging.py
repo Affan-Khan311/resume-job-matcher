@@ -1,6 +1,7 @@
+
 """
-Messaging: Connected users aapas mein messages bhej sakte hain.
-Security: sirf 'connected' users hi ek dusre ko message kar sakte hain.
+Messaging: Allows connected users to exchange messages.
+Security: Only connected users can send messages to each other.
 """
 import sqlite3
 import os
@@ -24,7 +25,7 @@ def get_connection():
 
 
 def init_messages_db():
-    """Messages table create karta hai agar exist nahi karti."""
+    """Creates the messages table if it does not already exist."""
     with get_connection() as conn:
         conn.execute("""
             CREATE TABLE IF NOT EXISTS messages (
@@ -41,28 +42,29 @@ def init_messages_db():
 
 def send_message(sender_id: int, receiver_id: int, content: str) -> tuple[bool, str]:
     """
-    Message bhejta hai — lekin sirf agar dono users 'connected' hain.
-    Ye security check hai taake sirf connections hi aapas mein chat kar sakein.
+    Sends a message only if both users are connected.
+    This security check ensures that only connected users can
+    exchange messages with each other.
     """
     init_messages_db()
 
     if not content or not content.strip():
-        return False, "Khali message nahi bheja ja sakta."
+        return False, "Empty messages cannot be sent."
 
     status = get_connection_status(sender_id, receiver_id)
     if status != "connected":
-        return False, "Sirf apne connections ko hi message bhej sakte hain."
+        return False, "You can only send messages to your connections."
 
     with get_connection() as conn:
         conn.execute(
             "INSERT INTO messages (sender_id, receiver_id, content) VALUES (?, ?, ?)",
             (sender_id, receiver_id, content.strip()),
         )
-    return True, "Message bhej diya."
+    return True, "Message sent successfully."
 
 
 def get_conversation(user_id: int, other_user_id: int) -> list:
-    """Do users ke beech ke saare messages, purane se naye order mein."""
+    """Retrieves all messages exchanged between two users, ordered from oldest to newest."""
     init_messages_db()
     with get_connection() as conn:
         rows = conn.execute("""
