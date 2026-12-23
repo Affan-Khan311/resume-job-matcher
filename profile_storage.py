@@ -1,6 +1,7 @@
+
 """
-Profile Storage: User ki LinkedIn-jaisi profile handle karta hai -
-personal info, skills, work experience, aur education.
+Profile Storage: Manages LinkedIn-style user profiles, including
+personal information, skills, work experience, and education.
 """
 import sqlite3
 import os
@@ -24,7 +25,7 @@ def get_connection():
 
 
 def init_profile_db():
-    """Profile-related tables create karta hai agar exist nahi karti."""
+    """Creates profile-related tables if they do not already exist."""
     with get_connection() as conn:
         conn.execute("""
             CREATE TABLE IF NOT EXISTS profiles (
@@ -76,10 +77,10 @@ def init_profile_db():
         """)
 
 
-# ---------------- Profile (basic info + skills) ----------------
+# ---------------- Profile (Basic Information + Skills) ----------------
 
 def get_profile(user_id: int) -> dict:
-    """User ki profile fetch karta hai. Agar exist nahi karti, default empty return karta hai."""
+    """Retrieves the user's profile or returns an empty default profile if none exists."""
     init_profile_db()
     with get_connection() as conn:
         row = conn.execute(
@@ -105,7 +106,7 @@ def get_profile(user_id: int) -> dict:
 
 def save_profile(user_id: int, full_name: str, headline: str, summary: str,
                   phone: str, location: str, skills: list) -> None:
-    """Profile ko insert ya update karta hai (upsert)."""
+    """Inserts a new profile or updates an existing one (upsert)."""
     init_profile_db()
     skills_json = json.dumps(skills, ensure_ascii=False)
     with get_connection() as conn:
@@ -123,7 +124,7 @@ def save_profile(user_id: int, full_name: str, headline: str, summary: str,
 
 def add_experience(user_id: int, title: str, company: str, start_date: str,
                     end_date: str, is_current: bool, description: str) -> int:
-    """Naya experience entry add karta hai. Returns naye entry ki id."""
+    """Adds a new work experience entry and returns its ID."""
     init_profile_db()
     with get_connection() as conn:
         cursor = conn.execute("""
@@ -134,7 +135,7 @@ def add_experience(user_id: int, title: str, company: str, start_date: str,
 
 
 def get_experience(user_id: int) -> list:
-    """User ke saare experience entries, latest first."""
+    """Retrieves all work experience entries for the user, ordered by newest first."""
     init_profile_db()
     with get_connection() as conn:
         rows = conn.execute(
@@ -144,7 +145,7 @@ def get_experience(user_id: int) -> list:
 
 
 def delete_experience(experience_id: int, user_id: int) -> None:
-    """Ek experience entry delete karta hai (sirf apne hi user_id ka)."""
+    """Deletes a work experience entry belonging to the specified user."""
     init_profile_db()
     with get_connection() as conn:
         conn.execute(
@@ -153,7 +154,7 @@ def delete_experience(experience_id: int, user_id: int) -> None:
 
 
 def get_current_experience(user_id: int) -> dict | None:
-    """User ki abhi ki (is_current=1) job return karta hai, agar hai tou."""
+    """Returns the user's current job (is_current=1), if one exists."""
     init_profile_db()
     with get_connection() as conn:
         row = conn.execute(
@@ -165,19 +166,20 @@ def get_current_experience(user_id: int) -> dict | None:
 
 def mark_hired(user_id: int, title: str, company: str, start_date: str, description: str) -> int:
     """
-    'I Got Hired' flow: agar user ki koi purani 'current' job hai, usay automatically
-    close kar deta hai (is_current=0, end_date = nayi job ki start_date), phir nayi
-    job ko current add kar deta hai. Isay hi 'experience automatically update hona' kaha tha.
-    Returns: nayi experience entry ki id.
+    Handles the 'I Got Hired' workflow:
+    If the user has an existing current job, it automatically closes that entry
+    by setting is_current=0 and using the new job's start date as the end date.
+    It then adds the new job as the current position.
+    Returns the ID of the newly created experience entry.
     """
     init_profile_db()
     with get_connection() as conn:
-        # Purani current job(s) ko close karo
+        # Close any previous current job entries.
         conn.execute(
             "UPDATE experience SET is_current = 0, end_date = ? WHERE user_id = ? AND is_current = 1",
             (start_date, user_id),
         )
-        # Nayi job add karo, current mark karke
+        # Add the new job and mark it as the current position.
         cursor = conn.execute("""
             INSERT INTO experience (user_id, title, company, start_date, end_date, is_current, description)
             VALUES (?, ?, ?, ?, NULL, 1, ?)
@@ -187,7 +189,7 @@ def mark_hired(user_id: int, title: str, company: str, start_date: str, descript
 
 def update_experience(experience_id: int, user_id: int, title: str, company: str,
                        start_date: str, end_date: str, is_current: bool, description: str) -> None:
-    """Existing experience entry ko update karta hai (sirf apne hi user_id ka)."""
+    """Updates an existing work experience entry belonging to the specified user."""
     init_profile_db()
     with get_connection() as conn:
         conn.execute("""
@@ -201,7 +203,7 @@ def update_experience(experience_id: int, user_id: int, title: str, company: str
 # ---------------- Education ----------------
 
 def add_education(user_id: int, degree: str, institute: str, start_year: str, end_year: str) -> int:
-    """Naya education entry add karta hai."""
+    """Adds a new education entry."""
     init_profile_db()
     with get_connection() as conn:
         cursor = conn.execute("""
@@ -212,7 +214,7 @@ def add_education(user_id: int, degree: str, institute: str, start_year: str, en
 
 
 def get_education(user_id: int) -> list:
-    """User ke saare education entries, latest first."""
+    """Retrieves all education entries for the user, ordered by newest first."""
     init_profile_db()
     with get_connection() as conn:
         rows = conn.execute(
@@ -222,7 +224,7 @@ def get_education(user_id: int) -> list:
 
 
 def delete_education(education_id: int, user_id: int) -> None:
-    """Ek education entry delete karta hai (sirf apne hi user_id ka)."""
+    """Deletes an education entry belonging to the specified user."""
     init_profile_db()
     with get_connection() as conn:
         conn.execute(
@@ -232,7 +234,7 @@ def delete_education(education_id: int, user_id: int) -> None:
 
 def update_education(education_id: int, user_id: int, degree: str, institute: str,
                       start_year: str, end_year: str) -> None:
-    """Existing education entry ko update karta hai (sirf apne hi user_id ka)."""
+    """Updates an existing education entry belonging to the specified user."""
     init_profile_db()
     with get_connection() as conn:
         conn.execute("""
@@ -244,7 +246,7 @@ def update_education(education_id: int, user_id: int, degree: str, institute: st
 # ---------------- Projects ----------------
 
 def add_project(user_id: int, title: str, description: str, tech_stack: str) -> int:
-    """Naya project entry add karta hai."""
+    """Adds a new project entry."""
     init_profile_db()
     with get_connection() as conn:
         cursor = conn.execute("""
@@ -255,7 +257,7 @@ def add_project(user_id: int, title: str, description: str, tech_stack: str) -> 
 
 
 def get_projects(user_id: int) -> list:
-    """User ke saare projects, latest first."""
+    """Retrieves all projects for the user, ordered by newest first."""
     init_profile_db()
     with get_connection() as conn:
         rows = conn.execute(
@@ -265,7 +267,7 @@ def get_projects(user_id: int) -> list:
 
 
 def delete_project(project_id: int, user_id: int) -> None:
-    """Ek project entry delete karta hai (sirf apne hi user_id ka)."""
+    """Deletes a project entry belonging to the specified user."""
     init_profile_db()
     with get_connection() as conn:
         conn.execute(
@@ -274,7 +276,7 @@ def delete_project(project_id: int, user_id: int) -> None:
 
 
 def update_project(project_id: int, user_id: int, title: str, description: str, tech_stack: str) -> None:
-    """Existing project entry ko update karta hai (sirf apne hi user_id ka)."""
+    """Updates an existing project entry belonging to the specified user."""
     init_profile_db()
     with get_connection() as conn:
         conn.execute("""
@@ -283,13 +285,13 @@ def update_project(project_id: int, user_id: int, title: str, description: str, 
         """, (title, description, tech_stack, project_id, user_id))
 
 
-# ---------------- Profile → Resume-like text (job matching ke liye) ----------------
+# ---------------- Profile to Resume-Like Text (For Job Matching) ----------------
 
 def profile_to_text(user_id: int) -> str:
     """
-    Profile (skills + experience + education + projects) ko ek plain text mein
-    convert karta hai, taake existing job_matcher aur ai_evaluator isay resume
-    ki tarah use kar sakein.
+    Converts the user's profile information, including skills, experience,
+    education, and projects, into plain text so the existing job_matcher
+    and ai_evaluator modules can process it like a resume.
     """
     profile = get_profile(user_id)
     experience = get_experience(user_id)
