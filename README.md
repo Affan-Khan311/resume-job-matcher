@@ -1,110 +1,184 @@
- Resume Job Matcher
+# Resume Job Matcher
 
-An AI-powered resume analysis application that helps users identify their skills and discover suitable job roles based on their resumes.
+An AI-powered resume analysis and career platform built with **Python and Streamlit**. It helps users evaluate their resumes, discover relevant job opportunities, build professional profiles, and connect with other users.
 
-Upload your resume in PDF or DOCX format, analyze the extracted skills, and explore job role recommendations that align with your professional profile.
+## Overview
 
- Features
+Resume Job Matcher goes beyond basic resume screening. Users can upload their resumes, receive job-match recommendations, review their strengths and weaknesses through AI-powered evaluation, and manage their professional profiles in one place.
 
-- Resume Upload: Upload resumes in PDF or DOCX format.
-- Skill Analysis:Extract and analyze skills from uploaded resumes.
-- Job Role Recommendations* Suggest relevant job roles based on the identified skills.
-- Interactive Interface: Use a simple, user-friendly Streamlit application.
-- Local Database: Uses SQLite for lightweight local data storage.
+The platform also includes networking and messaging functionality to support career development and professional connections.
 
- Tech Stack
+## Features
 
-- Programming Language: Python
-- Frontend: Streamlit
-- Database: SQLite
-- Document Formats:PDF, DOCX
+### 1. User Authentication
+- User registration and login.
+- Individual user accounts.
+- Personalized access to profile and resume-related features.
 
- Getting Started
+### 2. Resume Upload and Analysis
+- Upload resumes in PDF and DOCX formats.
+- Extract text from uploaded resumes.
+- Analyze resume content and identify relevant skills.
+- Generate job-match recommendations.
+- Display the top five matching job results.
 
-Follow these steps to run the project locally.
+### 3. AI-Powered Resume Evaluation
+- AI-assisted resume evaluation using the Groq API.
+- Resume summary and evaluation.
+- Identification of strengths and weaknesses.
+- Suggestions for improving resume quality.
+- Evaluation criteria and matching insights.
 
- 1. Clone the Repository
+*Note: AI evaluation requires a configured Groq API key. Standard job matching is available independently.*
+
+### 4. Professional Profile Builder
+- Create and manage a professional profile.
+- Add skills and personal information.
+- Add, edit, and delete work experience.
+- Add, edit, and delete educational qualifications.
+- Add and manage projects.
+- Match profile information with relevant job opportunities.
+
+### 5. Career Progress Tracking
+- Update current employment information.
+- Record when a user gets hired.
+- Maintain professional experience information.
+
+### 6. Professional Networking
+- Discover other users.
+- Send connection requests.
+- Accept or reject incoming requests.
+- View existing connections.
+- Remove connections.
+
+### 7. Messaging System
+- Send messages to connected users.
+- View conversations.
+- Communicate through the platform.
+
+### 8. Resume and Profile Export
+- Generate downloadable DOCX documents.
+- Export professional profile information.
+
+### 9. Resume History
+- View previously saved resume records.
+- Access resume-related information through the application.
+
+## Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| Python | Core application development |
+| Streamlit | Interactive web interface |
+| Groq API | AI-powered resume evaluation |
+| SQLite / Storage Module | Application data management |
+| PDF and DOCX Processing | Resume text extraction |
+| Python-Docx | DOCX document generation |
+
+## Project Structure
+
+The application is organized into separate modules for authentication, resume processing, job matching, AI evaluation, profile management, networking, messaging, and document generation.
+
+```text
+Resume-Job-Matcher/
+│
+├── app.py
+├── auth.py
+├── resume_parser.py
+├── job_matcher.py
+├── ai_evaluator.py
+├── storage.py
+├── profile_storage.py
+├── connections.py
+├── messaging.py
+├── resume_export.py
+│
+├── requirements.txt
+├── README.md
+└── .streamlit/
+    └── secrets.toml
+```
+
+*The structure above represents the application's main modules. Keep your actual filenames and folders consistent with your repository.*
+
+## Installation and Setup
+
+### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/Affan-Khan311/resume-job-matcher.git
-cd resume-job-matcher
+git clone YOUR_REPOSITORY_URL
+cd YOUR_PROJECT_FOLDER
 ```
- 2. Create a Virtual Environment
+
+### 2. Create a Virtual Environment
 
 ```bash
 python -m venv venv
 ```
 
- 3. Activate the Virtual Environment
+Activate it:
 
-Windows:
-
+**Windows**
 ```bash
 venv\Scripts\activate
 ```
 
-macOS / Linux:
-
+**Linux / macOS**
 ```bash
 source venv/bin/activate
 ```
 
- 4. Install Dependencies
+### 3. Install Dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
- 5. Run the Application
+### 4. Configure the Groq API Key (Optional)
+
+Create a `.streamlit/secrets.toml` file:
+
+```toml
+GROQ_API_KEY = "YOUR_GROQ_API_KEY"
+```
+
+Never upload your actual API key or secrets file to GitHub.
+
+### 5. Run the Application
 
 ```bash
 streamlit run app.py
 ```
 
-Open the following URL in your browser:
+The application will open in your browser.
 
-`http://localhost:8501`
+## Application Workflow
 
-## Deployment
-
-The application can be deployed using [Streamlit Community Cloud](https://share.streamlit.io/).
-
-1. Sign in using your GitHub account.
-2. Select **New App**.
-3. Choose the Resume Job Matcher repository.
-4. Set `app.py` as the main application file.
-5. Click **Deploy**.
-
-## Database & Storage Considerations
-
-This project currently uses SQLite for local database storage.
-
-**Important:** Streamlit Community Cloud uses ephemeral local storage. Database files and uploaded resumes stored locally may be lost when the application restarts or is redeployed.
-
-For a production-ready deployment, consider:
-
-- **Database:** Supabase (PostgreSQL) or Turso.
-- **File Storage:** AWS S3 or Cloudinary.
-
-For demonstration and local development purposes, the current SQLite setup is suitable.
+1. Register or log in to your account.
+2. Upload a resume in PDF or DOCX format.
+3. Let the application extract and analyze resume information.
+4. View the top five job matches.
+5. Generate an AI-powered resume evaluation when the API key is configured.
+6. Build and manage your professional profile.
+7. Connect with other users and exchange messages.
+8. Export your professional profile as a DOCX document.
 
 ## Future Improvements
 
-Potential enhancements include:
+- Integration with external job listing platforms.
+- More advanced resume-to-job matching.
+- Improved data persistence and cloud storage.
+- Additional career analytics and reporting.
+- Enhanced deployment and scalability.
 
-- More advanced resume parsing.
-- Improved skill extraction and matching.
-- Job description-based resume matching.
-- Match scores and personalized recommendations.
-- Integration with external job listing APIs.
-- Persistent cloud database and file storage.
+## Author
 
-#Project Purpose
+**Muhammad Affan**
 
-Resume Job Matcher explores how Python and AI-related technologies can help simplify resume analysis and career exploration by connecting users' existing skills with relevant job opportunities.
+Artificial Intelligence Undergraduate | Python Developer
+
+- GitHub: [Affan-Khan311](https://github.com/Affan-Khan311)
 
 ---
 
-Developed by Muhammad Affan Rasheed Khan
-
-[GitHub Profile](https://github.com/Affan-Khan311)
+*Developed as an academic project to explore AI-assisted resume evaluation, job matching, professional profile management, and career networking.*
